@@ -10,7 +10,12 @@ public class WorkshopPlan {
 public class WorkshopPlans {
  readonly string path;public List<WorkshopPlan> Items=new List<WorkshopPlan>();public Dictionary<string,string> Orders=new Dictionary<string,string>();
  public WorkshopPlans(string root){path=Path.Combine(root,"planes-servicios.xml");if(!File.Exists(path))return;var xml=XDocument.Load(path).Root;foreach(var e in xml.Elements("Plan")){var p=new WorkshopPlan{Id=(string)e.Attribute("id"),Name=(string)e.Attribute("name"),WorkCode=(string)e.Attribute("work")??"",ServiceText=(string)e.Attribute("text")??"",Model=(string)e.Attribute("model")??"",FromKm=(decimal?)e.Attribute("from")??0,ToKm=(decimal?)e.Attribute("to")??0,Automatic=(bool?)e.Attribute("auto")??false};p.Families=new HashSet<string>(e.Elements("Family").Select(x=>x.Value));p.References=new HashSet<string>(e.Elements("Reference").Select(x=>x.Value),StringComparer.OrdinalIgnoreCase);Items.Add(p);}foreach(var e in xml.Elements("Order"))Orders[(string)e.Attribute("key")]=(string)e.Attribute("plan");}
- public void Save(){PromoText.Atomic(path,new XDocument(new XElement("Planes",new XAttribute("version",1),Items.Select(p=>new XElement("Plan",new XAttribute("id",p.Id),new XAttribute("name",p.Name),new XAttribute("work",p.WorkCode),new XAttribute("text",p.ServiceText),new XAttribute("model",p.Model),new XAttribute("from",p.FromKm),new XAttribute("to",p.ToKm),new XAttribute("auto",p.Automatic),p.Families.Select(f=>new XElement("Family",f)),p.References.Select(f=>new XElement("Reference",f)))),Orders.Select(x=>new XElement("Order",new XAttribute("key",x.Key),new XAttribute("plan",x.Value)))));}
+ public void Save(){
+  var xml=new XElement("Planes",new XAttribute("version",1));
+  foreach(var p in Items)xml.Add(new XElement("Plan",new XAttribute("id",p.Id),new XAttribute("name",p.Name),new XAttribute("work",p.WorkCode),new XAttribute("text",p.ServiceText),new XAttribute("model",p.Model),new XAttribute("from",p.FromKm),new XAttribute("to",p.ToKm),new XAttribute("auto",p.Automatic),p.Families.Select(f=>new XElement("Family",f)),p.References.Select(f=>new XElement("Reference",f))));
+  foreach(var pair in Orders)xml.Add(new XElement("Order",new XAttribute("key",pair.Key),new XAttribute("plan",pair.Value)));
+  PromoText.Atomic(path,new XDocument(xml));
+ }
  public WorkshopPlan Resolve(string key,List<WorkshopLine> lines,List<PromoAppointment> agenda){string id;if(Orders.TryGetValue(key,out id))return Items.FirstOrDefault(p=>p.Id==id);var candidates=Items.Where(p=>p.Match(lines,agenda)).ToList();return candidates.Count==1?candidates[0]:null;}
 }
 public class WorkshopView {
