@@ -40,20 +40,26 @@ jobs:
           $compiler = "$env:WINDIR/Microsoft.NET/Framework64/v4.0.30319/csc.exe"
           $refs = @('System.dll','System.Core.dll','System.Drawing.dll','System.Windows.Forms.dll','System.Xml.dll','System.Xml.Linq.dll','System.IO.Compression.dll','System.IO.Compression.FileSystem.dll','System.Web.Extensions.dll','System.Security.dll') + @(Get-ChildItem "$root/lib/*.dll" | ForEach-Object FullName)
           $argsRef = $refs | ForEach-Object { '/reference:' + $_ }
-          & $compiler /nologo /target:winexe "/out:$root\Buscador Autosur Objetivos.exe" @argsRef "$root\BuscadorVIN.cs" "$root\Turnero.cs" "$root\ObjetivosCore.cs" "$root\Objetivos.cs" "$root\Actualizaciones.cs" "$root\GeneralCore.cs" "$root\GeneralPage.cs"
+          & $compiler /nologo /target:winexe "/out:$root\Buscador Autosur Objetivos.exe" @argsRef "$root\BuscadorVIN.cs" "$root\Turnero.cs" "$root\ObjetivosCore.cs" "$root\Objetivos.cs" "$root\Actualizaciones.cs" "$root\GeneralCore.cs" "$root\GeneralPage.cs" "$root\PromoCore.cs" "$root\PromoAgenda.cs" "$root\WorkshopDirectory.cs" "$root\WorkshopServices.cs" "$root\PromoPage.cs"
           if ($LASTEXITCODE -ne 0) { throw 'Error al compilar aplicación' }
           & $compiler /nologo /out:Tests.exe /reference:System.Core.dll /reference:System.Xml.dll /reference:System.Xml.Linq.dll /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll "$root\ObjetivosCore.cs" (Join-Path $PWD 'tests\CoreTests.cs')
           if ($LASTEXITCODE -ne 0) { throw 'Error al compilar pruebas' }
           ./Tests.exe
           if ($LASTEXITCODE -ne 0) { throw 'Fallaron pruebas' }
-          & $compiler /nologo /main:UiSmoke /out:UiSmoke.exe @argsRef "$root\BuscadorVIN.cs" "$root\Turnero.cs" "$root\ObjetivosCore.cs" "$root\Objetivos.cs" "$root\Actualizaciones.cs" "$root\GeneralCore.cs" "$root\GeneralPage.cs" (Join-Path $PWD 'tests\UiSmoke.cs')
+          & $compiler /nologo /main:UiSmoke /out:UiSmoke.exe @argsRef "$root\BuscadorVIN.cs" "$root\Turnero.cs" "$root\ObjetivosCore.cs" "$root\Objetivos.cs" "$root\Actualizaciones.cs" "$root\GeneralCore.cs" "$root\GeneralPage.cs" "$root\PromoCore.cs" "$root\PromoAgenda.cs" "$root\WorkshopDirectory.cs" "$root\WorkshopServices.cs" "$root\PromoPage.cs" (Join-Path $PWD 'tests\UiSmoke.cs')
           if ($LASTEXITCODE -ne 0) { throw 'Error al compilar prueba visual' }
           Get-ChildItem "$root/lib/*.dll" | Copy-Item -Destination .
+          & $compiler /nologo /main:WorkshopTests /out:WorkshopTests.exe @argsRef "$root\BuscadorVIN.cs" "$root\Turnero.cs" "$root\ObjetivosCore.cs" "$root\Objetivos.cs" "$root\Actualizaciones.cs" "$root\GeneralCore.cs" "$root\GeneralPage.cs" "$root\PromoCore.cs" "$root\PromoAgenda.cs" "$root\WorkshopDirectory.cs" "$root\WorkshopServices.cs" "$root\PromoPage.cs" tests\WorkshopTests.cs
+          if ($LASTEXITCODE -ne 0) { throw 'Error al compilar Servicios de Taller' }
+          ./WorkshopTests.exe
+          if ($LASTEXITCODE -ne 0) { throw 'Fallaron pruebas de Servicios de Taller' }
+          $encodedWorkshop = [Convert]::ToBase64String([IO.File]::ReadAllBytes('servicios-taller-demo.png'))
+          for ($i=0; $i -lt $encodedWorkshop.Length; $i+=4000) { Write-Output ('WORKSHOP_BASE64:' + $encodedWorkshop.Substring($i,[Math]::Min(4000,$encodedWorkshop.Length-$i))) }
           ./UiSmoke.exe
           if ($LASTEXITCODE -ne 0) { throw 'Error al abrir dashboard WinForms' }
           $preview = [Convert]::ToBase64String([IO.File]::ReadAllBytes('dashboard-verificado.png'))
           for ($i=0; $i -lt $preview.Length; $i+=4000) { Write-Output ('UI_PREVIEW_BASE64:' + $preview.Substring($i,[Math]::Min(4000,$preview.Length-$i))) }
-          & $compiler /nologo /main:TurneroTests /out:TurneroTests.exe @argsRef "$root\BuscadorVIN.cs" "$root\Turnero.cs" "$root\ObjetivosCore.cs" "$root\Objetivos.cs" "$root\Actualizaciones.cs" "$root\GeneralCore.cs" "$root\GeneralPage.cs" tests\TurneroTests.cs
+          & $compiler /nologo /main:TurneroTests /out:TurneroTests.exe @argsRef "$root\BuscadorVIN.cs" "$root\Turnero.cs" "$root\ObjetivosCore.cs" "$root\Objetivos.cs" "$root\Actualizaciones.cs" "$root\GeneralCore.cs" "$root\GeneralPage.cs" "$root\PromoCore.cs" "$root\PromoAgenda.cs" "$root\WorkshopDirectory.cs" "$root\WorkshopServices.cs" "$root\PromoPage.cs" tests\TurneroTests.cs
           if ($LASTEXITCODE -ne 0) { throw 'Error al compilar pruebas del turnero' }
           ./TurneroTests.exe
           if ($LASTEXITCODE -ne 0) { throw 'Fallaron navegación e impresión del turnero' }
@@ -66,7 +72,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Error al compilar pruebas de actualización' }
           ./UpdateTests.exe --public-live
           if ($LASTEXITCODE -ne 0) { throw 'Fallaron pruebas de actualización' }
-          & $compiler /nologo /main:GeneralTests /out:GeneralTests.exe @argsRef "$root\BuscadorVIN.cs" "$root\Turnero.cs" "$root\ObjetivosCore.cs" "$root\Objetivos.cs" "$root\Actualizaciones.cs" "$root\GeneralCore.cs" "$root\GeneralPage.cs" tests\GeneralTests.cs
+          & $compiler /nologo /main:GeneralTests /out:GeneralTests.exe @argsRef "$root\BuscadorVIN.cs" "$root\Turnero.cs" "$root\ObjetivosCore.cs" "$root\Objetivos.cs" "$root\Actualizaciones.cs" "$root\GeneralCore.cs" "$root\GeneralPage.cs" "$root\PromoCore.cs" "$root\PromoAgenda.cs" "$root\WorkshopDirectory.cs" "$root\WorkshopServices.cs" "$root\PromoPage.cs" tests\GeneralTests.cs
           if ($LASTEXITCODE -ne 0) { throw 'Error al compilar Objetivo general' }
           ./GeneralTests.exe
           if ($LASTEXITCODE -ne 0) { throw 'Fallaron pruebas de Objetivo general' }
@@ -95,12 +101,13 @@ jobs:
             dashboard-verificado.png
             objetivo-general-pantalla.png
             objetivo-general-panel.png
+            servicios-taller-demo.png
             dashboard-compacto.png
             turnero-pantalla.png
             turnero-impresion.png
             turnero-vista-previa.png
       - uses: softprops/action-gh-release@v2
-        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.publicar)
+        if: github.event_name == 'workflow_dispatch' && inputs.publicar
         with:
           tag_name: v${{ env.VERSION }}
           name: Buscador Autosur Objetivos v${{ env.VERSION }}
@@ -109,15 +116,21 @@ jobs:
             dashboard-verificado.png
             objetivo-general-pantalla.png
             objetivo-general-panel.png
+            servicios-taller-demo.png
             dashboard-compacto.png
             turnero-pantalla.png
             turnero-impresion.png
             turnero-vista-previa.png
           body: |
-            App repuestos 1.3.10: corrección de la carga de Objetivo general.
-            - Acepta reportes Excel exportados sin referencias A1/B1 o con referencias parciales.
-            - Conserva la posición de las celdas vacías y detecta sucursales sin el error de clave duplicada.
-            - Fórmulas y reglas de venta, utilidad, tickets y cierres sin cambios.
-            Validado en Windows con reportes sintéticos de ambos formatos. No incluye reportes comerciales ni DAT.
+            App repuestos 1.4.0: nueva pestaña Servicios de Taller.
+            - Ingresos por OR, servicios promo y no promocionales, facturación total y siete rankings.
+            - Carga de Service, Parts y agendas PDF/ZIP con historial independiente y cierres del 27 al 26.
+            - Promos identificadas por SDMP o agenda promo vinculada a MAN001.
+            - Solo los repuestos fuera de la base activan los adicionales; la mano de obra sola no cuenta.
+            - Planes configurables para servicios no promocionales según servicio, modelo y kilometraje; pendientes visibles.
+            - Filtros con tildes por sucursal, operario y cargo; detalle de OR, catálogo, conciliación y exportación CSV.
+            - Clientes y Vehículos se completan desde Service conservando los datos de los DAT existentes.
+            Sin reportes privados ni DAT en el repositorio o paquete público. Objetivos y Turnero conservan sus reglas.
           generate_release_notes: true
+
 

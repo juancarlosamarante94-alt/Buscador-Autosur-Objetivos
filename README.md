@@ -83,3 +83,26 @@ Para usarla: elegir el cierre (mes/año), cargar el reporte de la marca, complet
 Las cargas generales y sus objetivos se guardan en `datos/general`, separados de la pestaña Objetivos existente. La inclusión de Interno, Garantía y Cortesía se toma de los parámetros existentes. Se respetan los cierres del 27 al 26. Por defecto se ignoran filas de otros cierres; se pueden importar explícitamente para conservar historial. Cada carga reemplaza el cierre importado, sin sumar duplicados. El reporte debe incluir todas las sucursales que se quieran conservar para ese cierre.
 
 Las pruebas de Windows comprueban filtros múltiples, tickets únicos, NC, margen ponderado, objetivos persistentes, sobreperformance, objetivos incompletos, aislamiento del historial original y exportación PNG con cinco sucursales e importes grandes. Las imágenes de demostración tienen datos ficticios. No se publica ningún reporte comercial.
+
+
+
+## Servicios de Taller (1.4.0)
+
+La nueva pestaña reúne los ingresos facturados por OR, los servicios de promoción y los no promocionales. Los turnos agendados se muestran separados: un turno sin OR no se considera automáticamente una asistencia o una venta.
+
+1. Elegir el cierre (del 27 del mes anterior al 26 del mes seleccionado).
+2. Cargar Service y Parts acumulados desde el día 27. Cada archivo reemplaza ese cierre para las sucursales presentes, conservando las otras sucursales y los demás meses. Las fechas fuera del cierre se ignoran salvo elección explícita.
+3. Cargar los PDF diarios de agenda, individualmente o dentro de un ZIP. Se conserva una versión por sucursal y fecha; repetir una carga no duplica turnos.
+4. Ajustar las tildes de sucursales, operarios y cargos. Se guardan localmente.
+
+Una promoción se reconoce por SDMP o descripción de promoción en Service, o por una agenda de promoción vinculada a una OR con MAN001. Se cruza por VIN/patente, sucursal y fecha de OR; la fecha de factura puede ser posterior. Los vínculos dudosos se revisan en Agenda y conciliación. Cada OR cuenta una vez.
+
+La base de la promo comprende filtro de aire, filtro de aceite, aceite de motor y arandela. El catálogo clasifica las referencias en familias. Solo un repuesto fuera de esa base activa el adicional; la mano de obra sola no lo activa. La promo y sus repuestos adicionales se atribuyen al mecánico del mantenimiento principal.
+
+Para los demás ingresos se configuran **Planes de servicio** con las familias o referencias incluidas y, opcionalmente, criterios de trabajo, texto de servicio, modelo y rango de kilometraje. El kilometraje es el informado por el reporte: no se infiere el número de mantenimiento anual. Si falta un plan o coinciden varios, los adicionales quedan pendientes. Se puede asignar un plan manualmente a varias OR.
+
+Los rankings separan horas, ingresos por OR, promos, no promo, adicionales de promos, adicionales de no promo y venta de repuestos adicionales. La facturación total de Taller suma los repuestos de Parts y la mano de obra de Service, evitando repetir los repuestos que también aparecen en Service. Las notas conservan el signo exportado. Las reversiones exactas e inequívocas se vinculan; los ajustes sin OR verificable quedan visibles para conciliación.
+
+Los datos de Service completan Clientes y Vehículos sin modificar los DAT ni borrar motor, color, serie, correo u otros campos que el reporte no informa. La nueva sección guarda sus datos en `datos/servicios-promo`, separada de los objetivos existentes. La instalación puede comenzar sin DAT y cargar las bases desde Service.
+
+Ningún reporte comercial, agenda de clientes ni DAT se incorpora al repositorio, las pruebas públicas o la descarga. La imagen publicada usa exclusivamente datos ficticios.

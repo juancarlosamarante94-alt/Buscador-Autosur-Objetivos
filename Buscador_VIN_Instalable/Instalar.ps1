@@ -63,7 +63,7 @@ try {
         elseif (Test-Path $currentData) { Copy-Item -Force $currentData (Join-Path $stage $dataName) }
         elseif (Test-Path $originalData) { Copy-Item -Force $originalData (Join-Path $stage $dataName) }
         elseif ($legacyData -and (Test-Path $legacyData)) { Copy-Item -Force $legacyData (Join-Path $stage $dataName) }
-        else { throw "No se encontro $dataName. Para la primera instalacion usa el instalador completo." }
+        else { Write-Output "$dataName no disponible: la base se podra completar desde Service." }
     }
 
     Copy-Item -Force (Join-Path $source "feriados-2026.txt") (Join-Path $stage "feriados-2026.txt")
@@ -75,7 +75,12 @@ try {
                   (Get-Content -Raw -Encoding UTF8 (Join-Path $source "Objetivos.cs")) + "`r`n" +
                   (Get-Content -Raw -Encoding UTF8 (Join-Path $source "Actualizaciones.cs")) + "`r`n" +
                   (Get-Content -Raw -Encoding UTF8 (Join-Path $source "GeneralCore.cs")) + "`r`n" +
-                  (Get-Content -Raw -Encoding UTF8 (Join-Path $source "GeneralPage.cs"))
+                  (Get-Content -Raw -Encoding UTF8 (Join-Path $source "GeneralPage.cs")) + "`r`n" +
+                  (Get-Content -Raw -Encoding UTF8 (Join-Path $source "PromoCore.cs")) + "`r`n" +
+                  (Get-Content -Raw -Encoding UTF8 (Join-Path $source "PromoAgenda.cs")) + "`r`n" +
+                  (Get-Content -Raw -Encoding UTF8 (Join-Path $source "WorkshopDirectory.cs")) + "`r`n" +
+                  (Get-Content -Raw -Encoding UTF8 (Join-Path $source "WorkshopServices.cs")) + "`r`n" +
+                  (Get-Content -Raw -Encoding UTF8 (Join-Path $source "PromoPage.cs"))
     $stageExe = Join-Path $stage "Buscador Autosur Objetivos.exe"
     $references = @("System.Windows.Forms", "System.Drawing", "System.Core", "System.Xml", "System.Xml.Linq", "System.IO.Compression", "System.IO.Compression.FileSystem", "System.Web.Extensions", "System.Security") +
                   @(Get-ChildItem (Join-Path $stage "*.dll") | ForEach-Object { $_.FullName })
@@ -121,4 +126,5 @@ catch {
         "Error de instalacion") | Out-Null
     exit 1
 }
+
 
